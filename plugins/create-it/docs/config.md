@@ -62,7 +62,7 @@ Specialists review one area each and start only when their trigger matches the d
 | `ux` | touches UI files: markup, styles, components, native screens | user flow, empty, loading and error states, accessibility |
 | `architecture` | adds a module, public interface or dependency, or touches code an ADR covers | module boundaries, public interfaces, coupling, new dependencies, ADR conformance |
 
-Turn one off like a core axis (`- Off: ux`). Add your own with a `Specialist:` line: a name, a trigger after `When`, then what to check or a skill to run. Lines from the repo and user files are added together; a user line cannot reuse a name the repo or a built-in uses.
+Turn one off like a core axis (`- Off: ux`). Add your own with a `Specialist:` line: a name, a trigger after `When`, then what to check or a skill to run. Lines from the repo and user files are added together. A line cannot use a core axis or built-in name, and a user line cannot reuse a name a repo line uses.
 
 ```markdown
 ## Reviewers
