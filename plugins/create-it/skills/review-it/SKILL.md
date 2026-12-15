@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: "Review a change on four axes (spec, the repo's standards, security, compliance) in a fresh context, and report findings as issue (blocking) / suggestion (non-blocking) / nitpick (non-blocking) in Conventional Comments form, as a PR review or a local report. Never edits code. The only create-it skill that marks a PR ready. Use when the user wants a change, branch or PR reviewed, a security or compliance check of a diff, or asks whether something is ready to merge."
+description: "Review a change on five axes (spec, correctness, maintainability, security, compliance), each by its own fresh, read-only reviewer in parallel, and report findings as issue (blocking) / suggestion (non-blocking) / nitpick (non-blocking) in Conventional Comments form, as a PR review or a local report. Never edits code. The only create-it skill that marks a PR ready. Use when the user wants a change, branch or PR reviewed, a security or compliance check of a diff, or asks whether something is ready to merge."
 metadata:
   credits:
     inspired_by:
@@ -20,7 +20,7 @@ metadata:
 
 Review a change and report what must change before it ships. You report; you do not fix.
 
-**Called by create-it** (arguments start `called by create-it:`): do steps 1–4, skip step 5 (create-it runs the loop), do step 2 here, without a nested subagent (create-it already gave you a fresh session), and end with the `create-it-report` block the caller gives you, filling `phase`, `status`, `blocked`, `pr`, `verdict`, `blocking` (one line per open issue (blocking) finding), `spec_stale` and `ready`.
+**Called by create-it** (arguments start `called by create-it:`): do steps 1–4, skip step 5 (create-it runs the loop), start the reviewers of step 2 from your own session as usual, and end with the `create-it-report` block the caller gives you, filling `phase`, `status`, `blocked`, `pr`, `verdict`, `blocking` (one line per open issue (blocking) finding), `spec_stale` and `ready`.
 
 ## Tone
 
@@ -32,6 +32,7 @@ Read if present: `docs/create-it/review.md` (repo), then `~/.config/create-it/re
 
 - `## Then`, `## Code Host`: the repo value wins, else the user value, else the defaults (code host `gh`).
 - `## Rules`, `## Gates`: apply the items from both files. A user file cannot drop or weaken a repo item. A Rules item may name another skill to run as an extra check (for example `Also run the our-sox-check skill on changes under payments/`): run it and fold its findings into the Compliance axis.
+- `## Reviewers`: `- Off: <reviewer>, …` turns core axes off, for example `- Off: maintainability`. If the repo file has `## Reviewers`, only its `Off:` applies; otherwise the user file's `Off:` applies. With neither, every core axis is on. Ignore a name that is not a core axis (`spec`, `correctness`, `maintainability`, `security`, `compliance`) and say once `Reviewers: ignored unknown <name>`.
 - Any other text is context.
 
 Say in one line what you loaded, for example `config: repo docs/create-it/review.md, user none`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
@@ -50,23 +51,35 @@ Acceptance criteria are the checkboxes under each requirement in the spec's `## 
 
 Collect the sources the axes need: the diff, the spec, the repo's standards docs (`CONTRIBUTING.md`, `CODING_STANDARDS.md`, `AGENTS.md`, `CLAUDE.md`, style guides), its compliance sources (`## Rules`, `SECURITY.md`, compliance or policy docs, checklists in the PR template, `CODEOWNERS` entries on sensitive paths), and `ENV_MAP.md` if present.
 
-## 2. Review in a fresh context
+## 2. Review with a team of fresh reviewers
 
-Where your agent can run a subagent, hand steps 2a–2c to one, with the diff command, the spec, the source list above, this section and the Definition of done. The reviewer then sees the change the way a colleague would, without the author's reasoning, which matters most when create-it chained build and review in one session. Without subagents, review here.
+The active axes are the five core axes in 2b, minus those `## Reviewers` turns off. If step 1 found no compliance sources, Compliance is not active: start no reviewer for it and report `Compliance: no documented rules found`.
+
+Start one fresh reviewer per active axis, all at once, in parallel. Each sees the change the way a colleague would, without the author's reasoning or the other reviewers' findings, and owns one kind of problem. Give each only: the diff command, the spec, the sources its axis names in 2b, 2a, its own axis from 2b, 2c, and the four-part finding form from step 3, and ask for each finding's group and `file:line`. Never start more than one reviewer per active axis in a round.
+
+- Start each reviewer as the plugin's read-only `reviewer` agent, which has no file-edit tools (in Claude Code and Copilot CLI, `create-it:reviewer`).
+- If your agent cannot start that agent, start ordinary subagents and say once `reviewers not tool-restricted`.
+- If your agent cannot start subagents at all, review every active axis here yourself and say `no subagents; one reviewer for all axes`.
+
+Then merge, here, into one list for step 3:
+
+- When two reviewers report the same problem at the same place, keep it once, in the higher group, with every axis that found it.
+- Apply 2c yourself to every merged finding: re-read its lines and drop it if it has no concrete case or the lines do not show it.
+- Note which reviewers ran, for the report.
 
 ### 2a. Understand first
 
 Read the diff, then the code it touches: callers of every changed function, the functions it calls, the tests. When a signature, return value or behaviour changes, find every caller. Find the expected load in the repo (README, deploy config) and say which load you assumed.
 
-### 2b. Four axes
+### 2b. Five axes
 
-**Spec.** Each criterion by ID against the actual diff: missing, partial (`F1.2 partial`), or done wrong. A requirement with no criterion. Behaviour nobody asked for, including anything Out of scope excludes and any Future follow-up built early.
+**Spec.** Sources: the spec. Each criterion by ID against the actual diff: missing, partial (`F1.2 partial`), or done wrong. A requirement with no criterion. Behaviour nobody asked for, including anything Out of scope excludes and any Future follow-up built early.
 
-**Definition of done.** The change against the **Definition of done** below. Report each miss under the Standards axis.
+**Correctness.** Sources: the expected load (README, deploy config), `ENV_MAP.md`, the Definition of done. In this order: bugs (wrong result, crash, missed edge case, a broken caller, a fix in one caller while the shared code stays broken); scale (races, work repeated per process, unbounded growth, a query per item, per-process state that must be shared); risky logic with no test that fails when it breaks; the test items of the Definition of done (criteria evidence, gates green, a test that fails without the change). A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses it.
 
-**Standards.** In this order: bugs (wrong result, crash, missed edge case, a broken caller, a fix in one caller while the shared code stays broken); scale (races, work repeated per process, unbounded growth, a query per item, per-process state that must be shared); risky logic with no test that fails when it breaks; real slowness; code that should not exist (dead code, unused options, a helper the repo already has, an abstraction with one use, near-copies that must change together). Also breaks of the repo's documented standards, each citing file and rule. A `shortcut:` comment that names its limit is a decision, not a finding, unless the expected load already crosses it.
+**Maintainability.** Sources: the standards docs, the Definition of done. Code that should not exist (dead code, unused options, a helper the repo already has, near-copies that must change together); an abstraction, option or layer no requirement needs; real slowness; breaks of the repo's documented standards, each citing file and rule; the rest of the Definition of done.
 
-**Security.** Check the diff against the OWASP Top 10 categories. Cite a CWE ID on each finding (for example `CWE-89`):
+**Security.** Sources: `ENV_MAP.md`. Check the diff against the OWASP Top 10 categories. Cite a CWE ID on each finding (for example `CWE-89`):
 
 - Injection and unvalidated input at trust boundaries: SQL, shell, path traversal, SSRF, unsafe deserialization.
 - Broken authentication or authorization: missing checks, one user's or tenant's data reaching another.
@@ -74,7 +87,7 @@ Read the diff, then the code it touches: callers of every changed function, the 
 - Weak cryptography: weak randomness, home-made crypto, disabled TLS verification.
 - New dependencies: known vulnerabilities, licence, whether the package is maintained.
 
-**Compliance.** Each documented rule from the compliance sources against the diff, citing the rule. With none found, report `Compliance: no documented rules found`. Do not invent a framework (SOX, HIPAA, PCI) the repo does not name.
+**Compliance.** Sources: the compliance sources. Each documented rule from the compliance sources against the diff, citing the rule. With none found, report `Compliance: no documented rules found`. Do not invent a framework (SOX, HIPAA, PCI) the repo does not name.
 
 ### 2c. Check before you report
 
@@ -85,7 +98,7 @@ Read the diff, then the code it touches: callers of every changed function, the 
 
 ### 2d. Gates
 
-Run each `## Gates` item yourself. Do not run a gate that writes files (a formatter without its check flag, `--fix`, `--write`); run its check-only form, or report it as not run.
+Run each `## Gates` item yourself, in your own session, not in a reviewer. Do not run a gate that writes files (a formatter without its check flag, `--fix`, `--write`); run its check-only form, or report it as not run.
 
 ## 3. Sort and report
 
@@ -95,7 +108,7 @@ Sort every finding into one list:
 - `suggestion (non-blocking)`: risky code without a test, real slowness, duplication, code that should not exist, an abstraction no requirement needs, a change that blocks a Future follow-up, security hardening with no concrete exploit.
 - `nitpick (non-blocking)`: small speed-ups, shorter forms.
 
-Number findings across groups so the user can say "fix 2 and 5". Tag each with its axis. Every finding has four parts, each one or two short sentences:
+Number findings across groups so the user can say "fix 2 and 5". Tag each with its axis: Spec, Correctness, Maintainability, Security or Compliance. Every finding has four parts, each one or two short sentences:
 
 ```markdown
 2. **[Security] User id from the URL reaches SQL unescaped** (`api/orders.py:L40-44`, CWE-89)
@@ -107,10 +120,11 @@ Number findings across groups so the user can say "fix 2 and 5". Tag each with i
 
 The report opens with `What this change does:` in two or three sentences, and ends with:
 
+- `Reviewers:` the reviewers that ran, for example `Reviewers: spec, correctness, maintainability, security (compliance: no documented rules found)`, plus `reviewers not tool-restricted` or `no subagents; one reviewer for all axes` if either applied.
 - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
 - `Not checked:` one line, if something mattered and you could not check it.
 
-Nothing found: `What this change does:`, then `Looks good. Ship.` and one line on what you checked.
+Nothing found: `What this change does:`, then `Looks good. Ship.`, one line on what you checked and the `Reviewers:` line.
 
 Where it goes:
 

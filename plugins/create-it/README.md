@@ -23,15 +23,17 @@ copilot plugin install create-it@willdah-skills
 | `/plan-it` | Confirms the goal, interviews you one question at a time, confirms functional and non-functional requirements, proposes up to 3 approaches, then writes a versioned spec for the smallest version that solves the problem: requirements with nested EARS acceptance criteria (`F1.1`…), out of scope, future follow-ups, testing, decisions. |
 | `/build-it` | Builds the spec on a Conventional Branch with the smallest complete change and test-first logic, until the criteria and the definition of done are met and the gates pass. Also fixes review findings. |
 | `/stage-it` | Runs the gates, pushes, and opens or updates a draft PR that leads with what needs your judgment, shows the change visually, and checks each criterion by ID against the diff. |
-| `/review-it` | Reviews in a fresh context on four axes: spec, standards, security (OWASP, CWE), compliance. Reports only, never edits code. The only skill that marks a PR ready. |
+| `/review-it` | Reviews with a team: one fresh, read-only reviewer per axis, run in parallel (spec, correctness, maintainability, security with OWASP and CWE, compliance), merged into one numbered list. Turn axes off under `## Reviewers`. Reports only, never edits code. The only skill that marks a PR ready. |
 
 Each phase skill also works alone, for example `/review-it #12` on a colleague's PR. The spec is what they hand to each other: `/build-it #42`.
 
 ## Configure
 
-Each phase reads `docs/create-it/<phase>.md` in the repo, then `~/.config/create-it/<phase>.md`, then its defaults. Optional headings: `## Rules`, `## Gates`, `## Then` (what to chain into), and `## Code Host` in `stage.md`. Your personal rules add to the team's and cannot drop them. See [docs/config.md](docs/config.md) for the details and a solo and an enterprise example.
+Each phase reads `docs/create-it/<phase>.md` in the repo, then `~/.config/create-it/<phase>.md`, then its defaults. Optional headings: `## Rules`, `## Gates`, `## Then` (what to chain into), `## Code Host` in `stage.md`, and `## Reviewers` in `review.md`. Your personal rules add to the team's and cannot drop them. See [docs/config.md](docs/config.md) for the details and a solo and an enterprise example.
 
 ## Upgrading from 0.2
+
+0.8 splits review-it's Standards axis into Correctness and Maintainability and runs each axis in its own read-only reviewer (the `create-it:reviewer` agent). Update any `## Rules` line that names the Standards axis. Existing config works unchanged.
 
 0.6 uses [Conventional Comments](https://conventionalcomments.org) names for review groups: Must fix is now `issue (blocking)`, Should fix `suggestion (non-blocking)`, and Nice to have `nitpick (non-blocking)`. The `create-it-report` key `must_fix` is now `blocking`. Update any `## Rules` line that names the old groups.
 

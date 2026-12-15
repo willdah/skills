@@ -27,6 +27,7 @@ All are optional. Write them as plain markdown lists.
 | `## Gates` | Checks that must pass before the phase is done (commands preferred) | Both apply |
 | `## Then` | The skill to chain into when this phase is done | Repo wins |
 | `## Code Host` (in `stage.md` only) | Commands for your code host | Repo wins |
+| `## Reviewers` (in `review.md` only) | Review axes to turn off | Repo wins |
 
 The methods (how to interview, build, write a PR, review) are built into the skills and cannot be swapped. To add a check of your own, write it as a Rules item, for example `- Also run the our-sox-check skill on changes under payments/`. review-it runs a skill named this way and reports its findings under Compliance.
 
@@ -41,6 +42,17 @@ The **code host** is the platform that hosts your repo, pull requests and issues
 ### Chaining and loops
 
 `## Then` names the next skill, for example `- stage-it`. In `review.md`, `- build-it, up to 3 rounds` sets the fix loop. The default is 1 round. A loop also stops early when a review finds no `issue (blocking)` finding, or finds the same `issue (blocking)` findings as the last round.
+
+### Reviewers
+
+review-it starts one fresh, read-only reviewer per core axis, in parallel: `spec`, `correctness`, `maintainability`, `security` and `compliance`. All are on by default; compliance runs only when the repo documents compliance rules. To turn axes off, write them in `review.md`:
+
+```markdown
+## Reviewers
+- Off: maintainability
+```
+
+If the repo `review.md` has `## Reviewers`, only its `Off:` applies, so a user cannot drop a reviewer the team keeps. Otherwise the user file's `Off:` applies. review-it ignores a name that is not a core axis and says so once. Each reviewer costs one subagent per review round, and `## Then` above sets how many rounds run.
 
 `/create-it` runs plan → build → stage → review in a fixed order and ignores every `## Then` line, except that it takes the round count N from `review.md`.
 

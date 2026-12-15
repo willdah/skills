@@ -1,6 +1,6 @@
 # create-it as an orchestrator: each phase in its own session
 
-**Spec version:** 1
+**Spec version:** 2
 **Owner:** Will (`willdah`)
 **Parent:** [create-it.md](create-it.md) v10
 
@@ -24,7 +24,7 @@
   - [ ] F2.5: If a delegated session returns no `create-it-report` block, or a block create-it cannot read, then create-it shall treat that phase as `blocked` and go to the summary.
 - **F3 Unbiased review:** each review round is independent of the build and of earlier rounds.
   - [ ] F3.1: The prompt for a review-it session shall contain the PR, the spec reference and the round number, and shall not contain build assumptions, earlier findings or any build reasoning.
-  - [ ] F3.2: When review-it is called by create-it, it shall do step 2 in its own session and not start a nested subagent.
+  - [ ] F3.2: (replaced in v2 by [#20](https://github.com/willdah/skills/issues/20) F2.3: review-it starts its reviewers from its own session.) When review-it is called by create-it, it shall do step 2 in its own session and not start a nested subagent.
 - **F4 Fallback:** create-it still runs on an agent with no subagents.
   - [ ] F4.1: If the agent cannot start a subagent, then create-it shall run the phases inline with the Skill tool, say `no subagents; running phases inline (review not isolated)` once, and repeat that warning in the summary.
 - **F5 Docs:** the plugin docs match the new behaviour.
@@ -69,4 +69,5 @@ No automated tests (parent spec, Out of scope). Each criterion is checked by rea
 
 ## Changelog
 
+- v2 (2026-12-15): F3.2 replaced by [#20](https://github.com/willdah/skills/issues/20) F2.3; review-it starts its own parallel reviewers.
 - v1 (2026-11-26): first version.
