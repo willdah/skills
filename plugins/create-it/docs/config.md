@@ -27,7 +27,7 @@ All are optional. Write them as plain markdown lists.
 | `## Gates` | Checks that must pass before the phase is done (commands preferred) | Both apply |
 | `## Then` | The skill to chain into when this phase is done | Repo wins |
 | `## Code Host` (in `stage.md` only) | Commands for your code host | Repo wins |
-| `## Reviewers` (in `review.md` only) | Review axes to turn off | Repo wins |
+| `## Reviewers` (in `review.md` only) | Reviewers to turn off (`Off:`), specialists to add (`Specialist:`) | `Off:`: repo wins. `Specialist:`: both apply |
 
 The methods (how to interview, build, write a PR, review) are built into the skills and cannot be swapped. To add a check of your own, write it as a Rules item, for example `- Also run the our-sox-check skill on changes under payments/`. review-it runs a skill named this way and reports its findings under Compliance.
 
@@ -52,7 +52,26 @@ review-it starts one fresh, read-only reviewer per core axis, in parallel: `spec
 - Off: maintainability
 ```
 
-If the repo `review.md` has `## Reviewers`, only its `Off:` applies, so a user cannot drop a reviewer the team keeps. Otherwise the user file's `Off:` applies, but it may turn off only `correctness` and `maintainability`, so a user cannot drop the team's security or compliance review. `spec` cannot be turned off in either file, because only the spec reviewer checks the acceptance criteria. review-it ignores a name it cannot turn off, or that is not a core axis, and says so once. Each reviewer costs one subagent per review round, and `## Then` above sets how many rounds run.
+If the repo `review.md` has `## Reviewers`, only its `Off:` applies, so a user cannot drop a reviewer the team keeps. Otherwise the user file's `Off:` applies, but it may turn off only `correctness`, `maintainability` and the built-in specialists, so a user cannot drop the team's security or compliance review. `spec` cannot be turned off in either file, because only the spec reviewer checks the acceptance criteria. review-it ignores a name it cannot turn off, or that is not a core axis or built-in specialist, and says so once. Each reviewer costs one subagent per review round, and `## Then` above sets how many rounds run.
+
+Specialists review one area each and start only when their trigger matches the diff, so a change that matches no trigger costs nothing extra. Three are built in, each on by default:
+
+| Specialist | Starts when the diff | Checks |
+| --- | --- | --- |
+| `docs` | changes behaviour, a CLI, flags or config that docs in the repo describe | the docs still match the change |
+| `ux` | touches UI files: markup, styles, components, native screens | user flow, empty, loading and error states, accessibility |
+| `architecture` | adds a module, public interface or dependency, or touches code an ADR covers | module boundaries, public interfaces, coupling, new dependencies, ADR conformance |
+
+Turn one off like a core axis (`- Off: ux`). Add your own with a `Specialist:` line: a name, a trigger after `When`, then what to check or a skill to run. Lines from the repo and user files are added together. A line cannot use a core axis or built-in name, and a user line cannot reuse a name a repo line uses.
+
+```markdown
+## Reviewers
+- Off: ux
+- Specialist: migrations. When the diff adds or changes a database migration. Check that each migration has a rollback and does not lock a large table.
+- Specialist: sox. When the diff touches `payments/`. Run the our-sox-check skill.
+```
+
+Specialist findings are tagged with the specialist's name, for example `suggestion (non-blocking, docs)`. The report lists the specialists that ran and those whose trigger did not match. A `## Rules` line that names a skill to run still works; its findings go under Compliance.
 
 `/create-it` runs plan → build → stage → review in a fixed order and ignores every `## Then` line, except that it takes the round count N from `review.md`.
 
