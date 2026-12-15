@@ -7,7 +7,7 @@ metadata:
       - skill: grilling
         author: Matt Pocock
         source: https://github.com/mattpocock/skills
-        took: one question at a time, a recommended answer with each, explore the code instead of asking, walk every branch
+        took: one question at a time with a recommended answer; explore the code instead of asking; resolve dependent decisions first; walk every branch until shared understanding, then confirm what was settled
       - skill: to-spec
         author: Matt Pocock
         source: https://github.com/mattpocock/skills
@@ -42,7 +42,7 @@ Read if present: `docs/create-it/plan.md` (repo), then `~/.config/create-it/plan
 
 Say in one line what you loaded, for example `config: repo docs/create-it/plan.md, user none`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
 
-**Config cannot change:** you never merge a PR; you confirm the goal (step 2), interview before the spec, confirm the requirements (step 4) and propose approaches (step 5) before writing the spec.
+**Config cannot change:** you never merge a PR; you confirm the goal (step 2), interview before the spec under the step 3 rules, confirm the requirements (step 4) and propose approaches (step 5) before writing the spec.
 
 ## 1. Read the domain
 
@@ -57,16 +57,20 @@ Ask nothing else until the user confirms the goal. An interview that starts befo
 
 ## 3. Interview
 
-- Ask one question at a time. Several at once are hard to answer well.
-- Give your recommended answer with each question, so the user can accept in a word.
-- When the code can answer a question, read the code instead of asking.
-- Ask about the problem: who uses it, what must happen, the constraints (load, security, compatibility, deadlines). Do not pick a solution yet; approaches come in step 5.
-- Push optional extras to Future follow-ups instead of requirements, so the spec stays the smallest version that solves the problem.
-- Resolve the questions that others depend on first.
+plan-it interviews twice: here about the problem, and in step 5 about the chosen approach. The goal of both is a shared understanding with the user, not a quick pass. These rules apply to both:
+
+- Ask one question at a time, and wait for the answer before the next. Several at once are hard to answer well.
+- Give your recommended answer with each question, and why, so the user can accept in a word.
+- When the code or the docs can answer a question, read them instead of asking.
+- Walk every branch of the decision tree in scope. Resolve the questions that others depend on first. When an answer opens a new branch, follow it.
+- There is no question limit. The interview ends only when you can find no unresolved branch in scope. Then show what was settled and ask whether anything is still open.
+- If the user asks to stop early, name the branches still open. Do not guess answers for them; record them under Open questions in the spec.
+
+This interview's scope is the problem: who uses it, what must happen, the constraints (load, security, compatibility, deadlines). Do not pick a solution yet; approaches come in step 5. Push optional extras to Future follow-ups instead of requirements, so the spec stays the smallest version that solves the problem. Step 4's requirements lists are this interview's summary of what was settled.
 
 ## 4. Confirm the requirements
 
-Show the requirements as two short lists and wait for the user's yes or edits:
+Show the requirements as two short lists, ask whether anything is still unresolved, and wait for the user's yes or edits:
 
 - **Functional:** what the system must do, from the user's or caller's point of view.
 - **Non-functional:** qualities specific to this work (performance, security, accessibility, compatibility, operability), each with a concrete bound where one exists (`p95 < 200ms`, not "fast"). Mark one that cannot be bounded as a judgment call. Generic quality (tested, maintainable, easy to extend) is not a requirement here; build-it and review-it apply it to every change.
@@ -81,9 +85,9 @@ Present up to 3 distinct ways to meet the confirmed requirements. For each, one 
 
 Mark one as recommended and say why. When only one approach is sensible, say so and why; do not invent options to fill the list. Mention doing nothing or a non-code fix only when it is a real option. The user picks one or asks to combine them.
 
-Then interview only the decisions the chosen approach leaves open that are costly to reverse: interfaces that other code or users depend on, data that is stored, new dependencies, trade-offs the user cares about. Confirm the testing seam: the highest existing public interface where the change can be checked. Prefer one seam. Internal structure, file layout and build order belong to build-it.
+Then interview the chosen approach, under the rules in step 3. Its scope is every open branch that changes what is built or how it is checked: interfaces that other code or users depend on, data that is stored and its shape, new dependencies, error and edge-case behaviour, permissions and security, and trade-offs the user has a stake in. Confirm the testing seam: the highest existing public interface where the change can be checked. Prefer one seam. How it is built (internal structure, file layout, names, build order) belongs to build-it; do not ask about it.
 
-Write the spec only after the user confirms the approach and these decisions.
+End this interview with the resolved decisions, one line each with the answer the user gave or the default they accepted, and wait for the user to confirm the list. Write the spec only after the user confirms the approach and this list.
 
 ## 6. Write the spec
 
@@ -133,7 +137,7 @@ Section rules:
 
 - **Out of scope** holds plausible goals deliberately not taken, each with a reason; not negated goals like "it should not crash".
 - **Future follow-ups** holds likely next iterations, one line each. They are not commitments. build-it keeps them cheap and builds none of them.
-- **Decisions** hold only choices that are costly to reverse or that the user has a stake in, each with what was rejected (the other approaches from step 5 among them) and when to revisit. No file layout, class names or build order.
+- **Decisions** hold only the resolved decisions that are costly to reverse or that the user has a stake in, each with what was rejected (the other approaches from step 5 among them) and when to revisit. No file layout, class names or build order.
 
 Leave out **Testing** when the work has nothing to test. Add other sections (constraints, open questions, links) when the interview produced them. If the tracker has a house issue template for specs or features, fit the spec into it and keep the core sections. Apply every `## Rules` item and pass every `## Gates` item.
 
