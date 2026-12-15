@@ -101,7 +101,7 @@ A red gate: fix it. If you cannot, stop and tell the user; do not hand off.
 
 ## 5. Hand off
 
-Tell the user: the branch, the spec version, each criterion by ID as met or not met, and one or two lines on what you skipped or did not check and any risk. stage-it puts those lines in the PR's Follow-ups. If `## Then` is set, call that skill with the spec reference and the branch.
+Tell the user: the branch, the spec version, each criterion by ID as met or not met, a short list of what you skipped or did not check, each Open-question answer (step 1), and any risk. stage-it puts that list in the PR's Follow-ups. If `## Then` is set, call that skill with the spec reference and the branch.
 
 ## Definition of done
 

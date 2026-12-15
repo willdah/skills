@@ -137,7 +137,7 @@ Section rules:
 
 - **Out of scope** holds plausible goals deliberately not taken, each with a reason; not negated goals like "it should not crash".
 - **Future follow-ups** holds likely next iterations, one line each. They are not commitments. build-it keeps them cheap and builds none of them.
-- Each resolved decision from step 5 becomes a criterion, a Decisions entry or the Testing section. None is dropped.
+- Each resolved decision from step 5 becomes one or more of: a criterion, a Decisions entry, the Testing section. A behaviour decision always gets a criterion. None is dropped.
 - **Decisions** hold only the resolved decisions that are costly to reverse or that the user has a stake in, each with what was rejected (the other approaches from step 5 among them) and when to revisit. No file layout, class names or build order.
 
 Leave out **Testing** when the work has nothing to test. Add other sections (constraints, open questions, links) when the interview produced them. If the tracker has a house issue template for specs or features, fit the spec into it and keep the core sections. Apply every `## Rules` item and pass every `## Gates` item.

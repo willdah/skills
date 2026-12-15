@@ -19,7 +19,7 @@ plan-it's interviews stop too early. Step 3 asks one question at a time with a r
   - [ ] F2.1: After the user picks an approach, plan-it interviews every open branch that changes what is built or how it is checked: interfaces, stored data and its shape, new dependencies, error and edge-case behaviour, permissions and security, the testing seam, and trade-offs the user has a stake in.
   - [ ] F2.2: The second interview does not ask about internal structure, file layout, internal names or build order. (v2: "names" became "internal names"; public names are interfaces and are asked.)
   - [ ] F2.3: The spec's Decisions section holds only the resolved decisions that are costly to reverse or that the user has a stake in (iterative-specs.md F4.5 unchanged).
-  - [ ] F2.4: Each resolved decision from the second interview becomes a criterion, a Decisions entry or the Testing section; none is dropped.
+  - [ ] F2.4: Each resolved decision from the second interview becomes one or more of: a criterion, a Decisions entry, the Testing section; a behaviour decision always gets a criterion; none is dropped.
 - **F3:** An interview ends only at shared understanding.
   - [ ] F3.1: The interview has no question limit; it ends only when the agent finds no unresolved branch in scope, then shows what was settled and asks whether anything is still open.
   - [ ] F3.2: When step 4 shows the requirements lists, plan-it also asks whether anything is still unresolved.
@@ -63,5 +63,5 @@ No automated tests (create-it.md, Out of scope). Each criterion is checked by re
 
 ## Changelog
 
-- v2 (2026-12-14): from the review of PR #17: F2.2 says "internal names"; add F2.4 (no resolved decision dropped), F3.5 (what follows a stop request), F3.6 (one closing summary), F4.1 (build-it and Open questions); then, from the review of PR #18, F3.5 confirms the list after a stop, F2.4 allows the Testing section, F4.1 hands off the answers.
+- v2 (2026-12-14): from the review of PR #17: F2.2 says "internal names"; add F2.4 (no resolved decision dropped), F3.5 (what follows a stop request), F3.6 (one closing summary), F4.1 (build-it and Open questions); then, from the review of PR #18, F3.5 confirms the list after a stop, F2.4 allows the Testing section, F4.1 hands off the answers; F2.4 says "one or more of" and gives every behaviour decision a criterion.
 - v1 (2026-12-14): first version.
