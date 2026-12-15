@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: "Review a change on five axes (spec, correctness, maintainability, security, compliance), each by its own fresh, read-only reviewer in parallel, and report findings as issue (blocking) / suggestion (non-blocking) / nitpick (non-blocking) in Conventional Comments form, as a PR review or a local report. Never edits code. The only create-it skill that marks a PR ready. Use when the user wants a change, branch or PR reviewed, a security or compliance check of a diff, or asks whether something is ready to merge."
+description: "Review a change on five axes (spec, correctness, maintainability, security, compliance), plus specialists (docs, UX and accessibility, architecture, and your own) when the diff touches their area, each by its own fresh, read-only reviewer in parallel, and report findings as issue (blocking) / suggestion (non-blocking) / nitpick (non-blocking) in Conventional Comments form, as a PR review or a local report. Never edits code. The only create-it skill that marks a PR ready. Use when the user wants a change, branch or PR reviewed, a security or compliance check of a diff, or asks whether something is ready to merge."
 metadata:
   credits:
     inspired_by:
@@ -32,7 +32,8 @@ Read if present: `docs/create-it/review.md` (repo), then `~/.config/create-it/re
 
 - `## Then`, `## Code Host`: the repo value wins, else the user value, else the defaults (code host `gh`).
 - `## Rules`, `## Gates`: apply the items from both files. A user file cannot drop or weaken a repo item. A Rules item may name another skill to run as an extra check (for example `Also run the our-sox-check skill on changes under payments/`): run it and fold its findings into the Compliance axis.
-- `## Reviewers`: `- Off: <reviewer>, …` turns core axes off, for example `- Off: maintainability`. If the repo file has `## Reviewers`, only its `Off:` applies. Otherwise the user file's `Off:` applies, but it may name only `correctness` and `maintainability`: ignore any other core axis there and say once `Reviewers: user file cannot turn off <name>`. With neither, every core axis is on. Spec cannot be turned off, because only the Spec reviewer checks the criteria: ignore `spec` in any `Off:` and say once `Reviewers: spec cannot be turned off`. Ignore a name that is not a core axis (`spec`, `correctness`, `maintainability`, `security`, `compliance`) and say once `Reviewers: ignored unknown <name>`.
+- `## Reviewers`: `- Off: <reviewer>, …` turns core axes and built-in specialists off, for example `- Off: maintainability, ux`. If the repo file has an `Off:` line, only its `Off:` applies. Otherwise the user file's `Off:` applies, but it may name only `correctness`, `maintainability`, `docs`, `ux` and `architecture`: ignore any other core axis there and say once `Reviewers: user file cannot turn off <name>`. With neither, every core axis and built-in specialist is on. Spec cannot be turned off, because only the Spec reviewer checks the criteria: ignore `spec` in any `Off:` and say once `Reviewers: spec cannot be turned off`. Ignore any other name that is not a core axis (`spec`, `correctness`, `maintainability`, `security`, `compliance`) or built-in specialist (`docs`, `ux`, `architecture`) and say once `Reviewers: ignored unknown <name>`.
+- `## Reviewers`: `- Specialist: <name>. When <trigger>. <focus, or a skill to run>.` adds a specialist (2e). Take the lines from both files, added together. Ignore a line whose name is a core axis, a built-in specialist or a name the repo file already uses, and say once `Reviewers: ignored duplicate <name>`.
 - Any other text is context.
 
 Say in one line what you loaded, for example `config: repo docs/create-it/review.md, user none`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
@@ -55,7 +56,9 @@ Collect the sources the axes need: the diff, the spec, the repo's standards docs
 
 The active axes are the five core axes in 2b, minus those `## Reviewers` turns off. If step 1 found no compliance sources, Compliance is not active: start no reviewer for it and report `Compliance: no documented rules found`.
 
-Start one fresh reviewer per active axis, all at once, in parallel. Each sees the change the way a colleague would, without the author's reasoning or the other reviewers' findings, and owns one kind of problem. Give each only: the diff command, the spec, the sources its axis names in 2b, 2a, its own axis from 2b, 2c, and the four-part finding form from step 3, and ask for each finding's group and `file:line`. Never start more than one reviewer per active axis in a round.
+The active specialists are the built-in specialists in 2e, minus those `## Reviewers` turns off, plus every `Specialist:` line. Read each active specialist's trigger against the diff yourself, before you start any reviewer. Start a specialist only when its trigger matches; note each one that does not match, for the report.
+
+Start one fresh reviewer per active axis and per matched specialist, all at once, in parallel. A specialist counts as an axis below: its name is its axis. Each sees the change the way a colleague would, without the author's reasoning or the other reviewers' findings, and owns one kind of problem. Give each only: the diff command, the spec, the sources its axis names in 2b or 2e, 2a, its own axis from 2b or 2e, 2c, and the four-part finding form from step 3, and ask for each finding's group and `file:line`. Never start more than one reviewer per active axis in a round.
 
 - Start each reviewer as the plugin's read-only `reviewer` agent, which has no file-edit tools (in Claude Code and Copilot CLI, `create-it:reviewer`).
 - If your agent cannot start that agent, start ordinary subagents and say once `reviewers not tool-restricted`.
@@ -100,15 +103,27 @@ Read the diff, then the code it touches: callers of every changed function, the 
 
 Run each `## Gates` item yourself, in your own session, not in a reviewer. Do not run a gate that writes files (a formatter without its check flag, `--fix`, `--write`); run its check-only form, or report it as not run.
 
+### 2e. Specialists
+
+A specialist owns one area and starts only when its trigger matches the diff. Its findings use the same groups and four-part form as the core axes.
+
+**Docs.** When the diff changes behaviour, a CLI, flags or config that docs in the repo describe. Sources: the docs that describe the changed things (README, `docs/`, help text, examples, changelog). In this order: each statement in those docs that the change makes wrong; examples and commands that no longer work as written; new user-visible behaviour, flags or config with no docs where similar ones are documented.
+
+**UX & accessibility.** When the diff touches UI files: markup, styles, components or native screens. Sources: design docs (`DESIGN.md`, the design system) if present. In this order: the user flow (the user can finish the task, go back and cancel); the states (empty, loading, error, long content); accessibility against WCAG 2.2 AA (each control has a name and label, keyboard reach and a visible focus in a sensible order, text contrast, alt text, motion that respects reduced-motion settings); messages that tell the user what to do next.
+
+**Architecture.** When the diff adds a module, a public interface or a dependency, or touches code that an ADR (architecture decision record) covers. Sources: ADRs (`docs/adr/` or similar), architecture docs, `CONTEXT.md`. In this order: module boundaries (code sits in the module that owns the concern, and does not reach into another module's internals); public interfaces (as small as the callers need, consistent with the repo's other interfaces, no silent break for callers); coupling (new import cycles, two modules that now must change together); new dependencies (needed at all, or does the repo or the platform already do it); conformance to each ADR the diff touches, citing it.
+
+**User specialists.** A `Specialist:` line gives the name, the trigger after `When`, then the focus. Give the reviewer the focus as its axis. If the focus names a skill, the reviewer runs that skill on the change, or, if it cannot start skills, reads the skill's instructions and follows them, and reports its findings in the four-part form.
+
 ## 3. Sort and report
 
 Sort every finding into one list:
 
 - `issue (blocking)`: bug, data loss, breaks at the expected load, a broken `## Rules` item, a red gate, a missing required test, an unmet criterion, a requirement with no criterion, an exploitable security finding, any compliance finding.
-- `suggestion (non-blocking)`: risky code without a test, real slowness, duplication, code that should not exist, an abstraction no requirement needs, a change that blocks a Future follow-up, security hardening with no concrete exploit.
+- `suggestion (non-blocking)`: docs that the change makes wrong, a missing UI state, an accessibility gap, a module boundary or ADR break with no bug, risky code without a test, real slowness, duplication, code that should not exist, an abstraction no requirement needs, a change that blocks a Future follow-up, security hardening with no concrete exploit.
 - `nitpick (non-blocking)`: small speed-ups, shorter forms.
 
-Number findings across groups so the user can say "fix 2 and 5". Tag each with its axis: Spec, Correctness, Maintainability, Security or Compliance. Every finding has four parts, each one or two short sentences:
+Number findings across groups so the user can say "fix 2 and 5". Tag each with its axis: Spec, Correctness, Maintainability, Security, Compliance, or the specialist's name (Docs, UX, Architecture, or a user specialist's name). Every finding has four parts, each one or two short sentences:
 
 ```markdown
 2. **[Security] User id from the URL reaches SQL unescaped** (`api/orders.py:L40-44`, CWE-89)
@@ -120,7 +135,7 @@ Number findings across groups so the user can say "fix 2 and 5". Tag each with i
 
 The report opens with `What this change does:` in two or three sentences, and ends with:
 
-- `Reviewers:` the reviewers that ran, for example `Reviewers: spec, correctness, maintainability, security (compliance: no documented rules found)`, plus `reviewers not tool-restricted` or `no subagents; one reviewer for all axes` if either applied.
+- `Reviewers:` the reviewers that ran, then each active specialist whose trigger did not match, for example `Reviewers: spec, correctness, maintainability, security, docs (compliance: no documented rules found; not triggered: ux, architecture)`, plus `reviewers not tool-restricted` or `no subagents; one reviewer for all axes` if either applied.
 - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
 - `Not checked:` one line, if something mattered and you could not check it.
 

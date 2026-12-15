@@ -23,7 +23,7 @@ copilot plugin install create-it@willdah-skills
 | `/plan-it` | Confirms the goal, interviews you one question at a time, confirms functional and non-functional requirements, proposes up to 3 approaches, then writes a versioned spec for the smallest version that solves the problem: requirements with nested EARS acceptance criteria (`F1.1`…), out of scope, future follow-ups, testing, decisions. |
 | `/build-it` | Builds the spec on a Conventional Branch with the smallest complete change and test-first logic, until the criteria and the definition of done are met and the gates pass. Also fixes review findings. |
 | `/stage-it` | Runs the gates, pushes, and opens or updates a draft PR that leads with what needs your judgment, shows the change visually, and checks each criterion by ID against the diff. |
-| `/review-it` | Reviews with a team: one fresh, read-only reviewer per axis, run in parallel (spec, correctness, maintainability, security with OWASP and CWE, compliance), merged into one numbered list. Turn axes off under `## Reviewers`. Reports only, never edits code. The only skill that marks a PR ready. |
+| `/review-it` | Reviews with a team: one fresh, read-only reviewer per axis, run in parallel (spec, correctness, maintainability, security with OWASP and CWE, compliance), merged into one numbered list. Specialists (docs, UX and accessibility, architecture, and your own) join when the diff touches their area. Turn reviewers off or add specialists under `## Reviewers`. Reports only, never edits code. The only skill that marks a PR ready. |
 
 Each phase skill also works alone, for example `/review-it #12` on a colleague's PR. The spec is what they hand to each other: `/build-it #42`.
 
@@ -32,6 +32,8 @@ Each phase skill also works alone, for example `/review-it #12` on a colleague's
 Each phase reads `docs/create-it/<phase>.md` in the repo, then `~/.config/create-it/<phase>.md`, then its defaults. Optional headings: `## Rules`, `## Gates`, `## Then` (what to chain into), `## Code Host` in `stage.md`, and `## Reviewers` in `review.md`. Your personal rules add to the team's and cannot drop them. See [docs/config.md](docs/config.md) for the details and a solo and an enterprise example.
 
 ## Upgrading from 0.2
+
+0.9 adds specialist reviewers (docs, UX and accessibility, architecture, and `Specialist:` lines). A repo `review.md` now overrides the user's `Off:` only when it has an `Off:` line itself, not whenever it has `## Reviewers`.
 
 0.8 splits review-it's Standards axis into Correctness and Maintainability and runs each axis in its own read-only reviewer (the `create-it:reviewer` agent). Update any `## Rules` line that names the Standards axis. Existing config works unchanged.
 
