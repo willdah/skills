@@ -52,7 +52,7 @@ review-it starts one fresh, read-only reviewer per core axis, in parallel: `spec
 - Off: maintainability
 ```
 
-If the repo `review.md` has `## Reviewers`, only its `Off:` applies, so a user cannot drop a reviewer the team keeps. Otherwise the user file's `Off:` applies. review-it ignores a name that is not a core axis and says so once. Each reviewer costs one subagent per review round, and `## Then` above sets how many rounds run.
+If the repo `review.md` has `## Reviewers`, only its `Off:` applies, so a user cannot drop a reviewer the team keeps. Otherwise the user file's `Off:` applies, but it may turn off only `correctness` and `maintainability`, so a user cannot drop the team's security or compliance review. `spec` cannot be turned off in either file, because only the spec reviewer checks the acceptance criteria. review-it ignores a name it cannot turn off, or that is not a core axis, and says so once. Each reviewer costs one subagent per review round, and `## Then` above sets how many rounds run.
 
 `/create-it` runs plan → build → stage → review in a fixed order and ignores every `## Then` line, except that it takes the round count N from `review.md`.
 
