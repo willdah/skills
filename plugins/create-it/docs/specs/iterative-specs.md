@@ -1,6 +1,6 @@
 # Iterative specs: goal first, requirements with criteria, approaches, a definition of done
 
-**Spec version:** 1
+**Spec version:** 2
 **Owner:** Will (`willdah`)
 **Parent:** [create-it.md](create-it.md) v10
 
@@ -21,7 +21,7 @@ plan-it starts interviewing before it confirms what problem the work solves, nev
 - **F3:** plan-it proposes approaches before it writes the spec.
   - [ ] F3.1: After the requirements are confirmed, plan-it presents up to 3 distinct approaches, each with how it meets the requirements, its cost (effort, new dependencies, risk) and its effect on the Future follow-ups, and marks one as recommended with the reason.
   - [ ] F3.2: When only one approach is sensible, plan-it says so and why instead of inventing options.
-  - [ ] F3.3: After the user picks an approach, plan-it interviews only the decisions that approach leaves open and that are costly to reverse.
+  - [ ] ~~F3.3: After the user picks an approach, plan-it interviews only the decisions that approach leaves open and that are costly to reverse.~~ (amended in v2 by [interview-rules.md](interview-rules.md) F2: the second interview covers every open branch that changes what is built or how it is checked.)
 - **F4:** The spec separates what is built now from what comes later.
   - [ ] F4.1: The spec template has, in order: Problem, Requirements (Functional, Non-functional), Out of scope, Future follow-ups, Testing (optional), Decisions, Changelog. It has no separate Acceptance criteria section.
   - [ ] F4.2: Each requirement has an ID (`F1`, `N1`) and one or more nested checkbox criteria (`F1.1`), in EARS form for behaviour, each checkable from the diff, a command or a screenshot. IDs are never renumbered or reused across versions; a dropped criterion keeps its ID, struck through, with the version that dropped it.
@@ -83,4 +83,5 @@ No automated tests (parent spec, Out of scope). Each criterion is checked by rea
 
 ## Changelog
 
+- v2 (2026-12-14): F3.3 amended by [interview-rules.md](interview-rules.md); the second interview's scope widens.
 - v1 (2026-11-26): first version.
