@@ -33,9 +33,10 @@ Read if present: `docs/create-it/stage.md` (repo), then `~/.config/create-it/sta
 
 - `## Then`, `## Code Host`: the repo value wins, else the user value, else the defaults.
 - `## Rules`, `## Gates`: apply the items from both files. A user file cannot drop or weaken a repo item.
+- `## Model`: one model name; the user value wins over the repo value. The name is the first non-empty line under the heading, with a leading `- ` and backticks stripped; pass it on unchanged. If the heading has more than one non-empty line, use the first and say once `Model: using <first>, ignored the rest`. A skill cannot change the model of the session it runs in, so stage-it does not apply it: under create-it, create-it already started this session on it; run directly, it runs in your session.
 - Any other text is context.
 
-Say in one line what you loaded, for example `config: repo docs/create-it/stage.md, user none · template: .github/pull_request_template.md · code host: gh`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
+Say in one line what you loaded, for example `config: repo docs/create-it/stage.md, user none · template: .github/pull_request_template.md · code host: gh · model sonnet`. Run directly, write `model sonnet (not applied: runs in your session)`; with none, `model default`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
 
 Defaults: code host `gh`; open as draft; the built-in template below.
 

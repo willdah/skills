@@ -27,6 +27,7 @@ All are optional. Write them as plain markdown lists.
 | `## Gates` | Checks that must pass before the phase is done (commands preferred) | Both apply |
 | `## Then` | The skill to chain into when this phase is done | Repo wins |
 | `## Code Host` (in `stage.md` only) | Commands for your code host | Repo wins |
+| `## Model` (in `build.md`, `stage.md`, `review.md`) | The model the phase runs on | User wins |
 | `## Reviewers` (in `review.md` only) | Reviewers to turn off (`Off:`), specialists to add (`Specialist:`) | `Off:`: repo wins. `Specialist:`: both apply |
 
 The methods (how to interview, build, write a PR, review) are built into the skills and cannot be swapped. To add a check of your own, write it as a Rules item, for example `- Also run the our-sox-check skill on changes under payments/`. review-it runs a skill named this way and reports its findings under Compliance.
@@ -42,6 +43,22 @@ The **code host** is the platform that hosts your repo, pull requests and issues
 ### Chaining and loops
 
 `## Then` names the next skill, for example `- stage-it`. In `review.md`, `- build-it, up to 3 rounds` sets the fix loop. The default is 1 round. A loop also stops early when a review finds no `issue (blocking)` finding, or finds the same `issue (blocking)` findings as the last round.
+
+### Model
+
+`## Model` names the model a phase runs on. Write one name, as your agent spells it, on the first non-empty line under the heading; a leading `- ` and backticks are stripped and the name is passed to your agent unchanged. Extra lines are ignored, with a note.
+
+```markdown
+## Model
+- sonnet
+```
+
+- **The user file wins** over the repo file, because which models you can use depends on your agent and plan. With neither, the phase runs on your agent's default.
+- **Plan has no `## Model`.** plan-it runs in your own session, on the model you chose there (`/model` in Claude Code).
+- **Build and stage models apply only under `/create-it`**, which starts each phase in a new session on its model. A skill cannot change the model of the session it runs in, so `/build-it` and `/stage-it` run directly stay on your session's model and say so in their config line: `model sonnet (not applied: runs in your session)`.
+- **Review model** applies to the reviewers review-it starts, whether you run `/review-it` or `/create-it`; under `/create-it` the review session runs on it too.
+- **Fix rounds use the build model**, because a fix is build work. Set a different review model to reduce self-preference bias: a reviewer on the same model as the builder tends to favour its output.
+- If your agent rejects the name, the phase runs on the agent's default and says so once.
 
 ### Reviewers
 

@@ -23,12 +23,15 @@ Agent chat (status, progress, the summary): terse, fragments OK. Warnings and an
 
 - The request is the argument. No argument: ask once what to build, then start.
 - Read `## Then` from `docs/create-it/review.md` in the repo, else from `~/.config/create-it/review.md`. If it says `build-it, up to N rounds`, the fix rounds are N. Otherwise N is 1. create-it ignores every other `## Then` line: the order below is fixed. The phase skills still apply their own `## Rules` and `## Gates`.
-- Say in one line: `create-it: plan → build → stage → review, up to N fix rounds`.
+- Read `## Model` from `build.md`, `stage.md` and `review.md`, each from `~/.config/create-it/` (user) first, else from `docs/create-it/` in the repo: the user value wins, because which models exist depends on the user's agent and plan. The name is the first non-empty line under the heading, with a leading `- ` and backticks stripped; pass it on unchanged. If the heading has more than one non-empty line, use the first and say once `Model: using <first>, ignored the rest`. A file with no `## Model` leaves that phase on the agent's default model. Plan always runs here, on the session's model.
+- Say in one line: `create-it: plan → build → stage → review, up to N fix rounds · models: build <name>, stage <name>, review <name>`, writing `default` where no model is set.
 - No create-it config at either level: run on defaults and say once `no create-it config; using defaults (run /explore-it to tailor)`. Do not require explore-it first.
 
 ## Delegate
 
 You are the orchestrator. Plan with the user here; run every later phase in a new agent session that does not inherit this conversation (in Claude Code, the `Agent` tool, not a fork), so each phase starts with a fresh context and each review sees the change as a colleague would. Never continue an earlier session: each build, stage, review round and fix round gets its own.
+
+**Model.** Start each session on its phase's model from Setup, through your agent's model option for a new session (in Claude Code, the `Agent` tool's `model`): build and fix sessions on the build model, stage on the stage model, review on the review model. Fix rounds use the build model, so the review model stays independent of the code it judges. A phase with no model starts with no model option. If the agent rejects the name, start that session once more without a model, so it runs on the agent's default, and say once `Model: <name> rejected for <phase>; using the default`.
 
 Each delegated prompt says: run the phase skill, by the name your agent lists it under (in Claude Code, `create-it:build-it` and so on), with the arguments given below, which start `called by create-it:`; then end with the report below. Pass only what the phase needs: the spec reference, the branch or PR, the round, and for stage-it the assumptions. Paste the report schema into every prompt.
 
