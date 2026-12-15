@@ -32,9 +32,10 @@ Read if present: `docs/create-it/build.md` (repo), then `~/.config/create-it/bui
 
 - `## Then`, `## Code Host`: the repo value wins, else the user value, else the defaults (code host `gh`).
 - `## Rules`, `## Gates`: apply the items from both files. A user file cannot drop or weaken a repo item.
+- `## Model`: one model name; the user value wins over the repo value. The name is the first non-empty line under the heading, with a leading `- ` and backticks stripped; pass it on unchanged. If the heading has more than one non-empty line, use the first and say once `Model: using <first>, ignored the rest`. A skill cannot change the model of the session it runs in, so build-it does not apply it: under create-it, create-it already started this session on it; run directly, it runs in your session.
 - Any other text is context.
 
-Say in one line what you loaded, for example `config: repo none, user ~/.config/create-it/build.md`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
+Say in one line what you loaded, for example `config: repo none, user ~/.config/create-it/build.md`, and add the model: called by create-it, `model sonnet`; run directly, `model sonnet (not applied: runs in your session)`; with none, `model default`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
 
 **Config cannot change:** you never merge a PR; new non-trivial logic and bug fixes get a test that fails without the change (unless the spec's Out of scope excludes tests); you do not hand off while a gate is red.
 

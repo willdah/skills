@@ -34,9 +34,10 @@ Read if present: `docs/create-it/review.md` (repo), then `~/.config/create-it/re
 - `## Rules`, `## Gates`: apply the items from both files. A user file cannot drop or weaken a repo item. A Rules item may name another skill to run as an extra check (for example `Also run the our-sox-check skill on changes under payments/`): run it and fold its findings into the Compliance axis.
 - `## Reviewers`: `- Off: <reviewer>, …` turns core axes and built-in specialists off, for example `- Off: maintainability, ux`. If the repo file has `## Reviewers`, only its `Off:` applies. Otherwise the user file's `Off:` applies, but it may name only `correctness`, `maintainability`, `docs`, `ux` and `architecture`: ignore any other core axis there and say once `Reviewers: user file cannot turn off <name>`. With neither, every core axis and built-in specialist is on. Spec cannot be turned off, because only the Spec reviewer checks the criteria: ignore `spec` in any `Off:` and say once `Reviewers: spec cannot be turned off`. Ignore any other name that is not a core axis (`spec`, `correctness`, `maintainability`, `security`, `compliance`) or built-in specialist (`docs`, `ux`, `architecture`) and say once `Reviewers: ignored unknown <name>`.
 - `## Reviewers`: `- Specialist: <name>. When <trigger>. <focus, or a skill to run>.` adds a specialist (2e). Take the lines from both files, added together. Ignore a line whose name is a core axis or a built-in specialist, and a user line whose name a repo line already uses, and say once `Reviewers: ignored duplicate <name>`.
+- `## Model`: one model name; the user value wins over the repo value. The name is the first non-empty line under the heading, with a leading `- ` and backticks stripped; pass it on unchanged. If the heading has more than one non-empty line, use the first and say once `Model: using <first>, ignored the rest`. review-it starts every reviewer on it (step 2), whether create-it called it or not.
 - Any other text is context.
 
-Say in one line what you loaded, for example `config: repo docs/create-it/review.md, user none`. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
+Say in one line what you loaded, for example `config: repo docs/create-it/review.md, user none, model sonnet`, or `model default` with none. With no files: `no create-it config; using defaults (run /explore-it to tailor)`.
 
 **Config cannot change:** you never edit code, commit or push; you never approve or merge.
 
@@ -61,6 +62,7 @@ The active specialists are the built-in specialists in 2e, minus those `## Revie
 Start one fresh reviewer per active axis and per matched specialist, all at once, in parallel. A specialist counts as an axis below: its name is its axis. Each sees the change the way a colleague would, without the author's reasoning or the other reviewers' findings, and owns one kind of problem. Give each only: the diff command, the spec, the sources its axis names in 2b or 2e, 2a, its own axis from 2b or 2e, 2c, and the four-part finding form from step 3, and ask for each finding's group and `file:line`. Never start more than one reviewer per active axis in a round.
 
 - Start each reviewer as the plugin's read-only `reviewer` agent, which has no file-edit tools (in Claude Code and Copilot CLI, `create-it:reviewer`).
+- Start each reviewer on the review model from step 0, through your agent's model option for a new subagent (in Claude Code, the `Agent` tool's `model`). With no model, pass no model option. If the agent rejects the name, start that reviewer once more without a model, so it runs on the agent's default, start the rest the same way, and say once `Model: <name> rejected; reviewers use the default`.
 - If your agent cannot start that agent, start ordinary subagents and say once `reviewers not tool-restricted`.
 - If your agent cannot start subagents at all, review every active axis here yourself and say `no subagents; one reviewer for all axes`.
 
