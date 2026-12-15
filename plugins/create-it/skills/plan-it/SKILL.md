@@ -87,7 +87,7 @@ Mark one as recommended and say why. When only one approach is sensible, say so 
 
 Then interview the chosen approach, under the rules in step 3. Its scope is every open branch that changes what is built or how it is checked: interfaces that other code or users depend on, data that is stored and its shape, new dependencies, error and edge-case behaviour, permissions and security, and trade-offs the user has a stake in. Confirm the testing seam: the highest existing public interface where the change can be checked. Prefer one seam. How it is built (internal structure, file layout, internal names, build order) belongs to build-it; do not ask about it.
 
-End this interview with the resolved decisions, one line each with the answer the user gave or the default they accepted, and wait for the user to confirm the list. This list is the summary the step 3 rules ask for; do not ask again. Write the spec only after the user confirms the approach and this list.
+End this interview with the resolved decisions, one line each with the answer the user gave or the default they accepted, and wait for the user to confirm the list. This list is the summary the step 3 rules ask for; do not ask again. This holds after a stop request too: show what was settled, even if the list is empty. Write the spec only after the user confirms the approach and this list.
 
 ## 6. Write the spec
 
@@ -137,7 +137,7 @@ Section rules:
 
 - **Out of scope** holds plausible goals deliberately not taken, each with a reason; not negated goals like "it should not crash".
 - **Future follow-ups** holds likely next iterations, one line each. They are not commitments. build-it keeps them cheap and builds none of them.
-- Each resolved decision from step 5 becomes a criterion, a Decisions entry, or both. None is dropped.
+- Each resolved decision from step 5 becomes a criterion, a Decisions entry or the Testing section. None is dropped.
 - **Decisions** hold only the resolved decisions that are costly to reverse or that the user has a stake in, each with what was rejected (the other approaches from step 5 among them) and when to revisit. No file layout, class names or build order.
 
 Leave out **Testing** when the work has nothing to test. Add other sections (constraints, open questions, links) when the interview produced them. If the tracker has a house issue template for specs or features, fit the spec into it and keep the core sections. Apply every `## Rules` item and pass every `## Gates` item.
