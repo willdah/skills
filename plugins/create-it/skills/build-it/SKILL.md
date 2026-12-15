@@ -48,6 +48,8 @@ Say in one line what you loaded, for example `config: repo none, user ~/.config/
 
 Acceptance criteria are the checkboxes under each requirement in the spec's `## Requirements` (IDs like `F1.1`, `N2.1`). An older spec with a flat `## Acceptance criteria` section (`AC1`…) works the same way: its items are the criteria.
 
+If the spec has Open questions that the work touches, ask the user about them before you build; called by create-it, choose and report each as an assumption. List each answer in the hand-off, with what you skipped.
+
 Work only to the acceptance criteria. Do not build what Out of scope excludes. Do not build the spec's Future follow-ups either; keep them cheap (see Definition of done).
 
 Record the spec in the first commit on the branch as a trailer: `Spec: <reference> v<N>` (for example `Spec: #42 v3`). stage-it and review-it read it to detect a spec that changed after the build.
@@ -99,7 +101,7 @@ A red gate: fix it. If you cannot, stop and tell the user; do not hand off.
 
 ## 5. Hand off
 
-Tell the user: the branch, the spec version, each criterion by ID as met or not met, and one or two lines on what you skipped or did not check and any risk. stage-it puts those lines in the PR's Follow-ups. If `## Then` is set, call that skill with the spec reference and the branch.
+Tell the user: the branch, the spec version, each criterion by ID as met or not met, a short list of what you skipped or did not check, each Open-question answer (step 1), and any risk. stage-it puts that list in the PR's Follow-ups. If `## Then` is set, call that skill with the spec reference and the branch.
 
 ## Definition of done
 

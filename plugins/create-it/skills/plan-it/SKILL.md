@@ -64,7 +64,7 @@ plan-it interviews twice: here about the problem, and in step 5 about the chosen
 - When the code or the docs can answer a question, read them instead of asking.
 - Walk every branch of the decision tree in scope. Resolve the questions that others depend on first. When an answer opens a new branch, follow it.
 - There is no question limit. The interview ends only when you can find no unresolved branch in scope. Then show what was settled and ask whether anything is still open.
-- If the user asks to stop early, name the branches still open. Do not guess answers for them; record them under Open questions in the spec.
+- If the user asks to stop early, name the branches still open. Do not guess answers for them; record them under Open questions in the spec. Then go on to the next step. A stop request in step 3 also ends step 5's interview, with its open branches recorded the same way.
 
 This interview's scope is the problem: who uses it, what must happen, the constraints (load, security, compatibility, deadlines). Do not pick a solution yet; approaches come in step 5. Push optional extras to Future follow-ups instead of requirements, so the spec stays the smallest version that solves the problem. Step 4's requirements lists are this interview's summary of what was settled.
 
@@ -85,9 +85,9 @@ Present up to 3 distinct ways to meet the confirmed requirements. For each, one 
 
 Mark one as recommended and say why. When only one approach is sensible, say so and why; do not invent options to fill the list. Mention doing nothing or a non-code fix only when it is a real option. The user picks one or asks to combine them.
 
-Then interview the chosen approach, under the rules in step 3. Its scope is every open branch that changes what is built or how it is checked: interfaces that other code or users depend on, data that is stored and its shape, new dependencies, error and edge-case behaviour, permissions and security, and trade-offs the user has a stake in. Confirm the testing seam: the highest existing public interface where the change can be checked. Prefer one seam. How it is built (internal structure, file layout, names, build order) belongs to build-it; do not ask about it.
+Then interview the chosen approach, under the rules in step 3. Its scope is every open branch that changes what is built or how it is checked: interfaces that other code or users depend on, data that is stored and its shape, new dependencies, error and edge-case behaviour, permissions and security, and trade-offs the user has a stake in. Confirm the testing seam: the highest existing public interface where the change can be checked. Prefer one seam. How it is built (internal structure, file layout, internal names, build order) belongs to build-it; do not ask about it.
 
-End this interview with the resolved decisions, one line each with the answer the user gave or the default they accepted, and wait for the user to confirm the list. Write the spec only after the user confirms the approach and this list.
+End this interview with the resolved decisions, one line each with the answer the user gave or the default they accepted, and wait for the user to confirm the list. This list is the summary the step 3 rules ask for; do not ask again. This holds after a stop request too: show what was settled, even if the list is empty. Write the spec only after the user confirms the approach and this list.
 
 ## 6. Write the spec
 
@@ -137,6 +137,7 @@ Section rules:
 
 - **Out of scope** holds plausible goals deliberately not taken, each with a reason; not negated goals like "it should not crash".
 - **Future follow-ups** holds likely next iterations, one line each. They are not commitments. build-it keeps them cheap and builds none of them.
+- Each resolved decision from step 5 becomes one or more of: a criterion, a Decisions entry, the Testing section. A behaviour decision always gets a criterion. None is dropped.
 - **Decisions** hold only the resolved decisions that are costly to reverse or that the user has a stake in, each with what was rejected (the other approaches from step 5 among them) and when to revisit. No file layout, class names or build order.
 
 Leave out **Testing** when the work has nothing to test. Add other sections (constraints, open questions, links) when the interview produced them. If the tracker has a house issue template for specs or features, fit the spec into it and keep the core sections. Apply every `## Rules` item and pass every `## Gates` item.
