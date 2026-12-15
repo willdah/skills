@@ -52,7 +52,7 @@ review-it starts one fresh, read-only reviewer per core axis, in parallel: `spec
 - Off: maintainability
 ```
 
-If the repo `review.md` has an `Off:` line, only its `Off:` applies, so a user cannot drop a reviewer the team keeps. Otherwise the user file's `Off:` applies, but it may turn off only `correctness`, `maintainability` and the built-in specialists, so a user cannot drop the team's security or compliance review. `spec` cannot be turned off in either file, because only the spec reviewer checks the acceptance criteria. review-it ignores a name it cannot turn off, or that is not a core axis or built-in specialist, and says so once. Each reviewer costs one subagent per review round, and `## Then` above sets how many rounds run.
+If the repo `review.md` has `## Reviewers`, only its `Off:` applies, so a user cannot drop a reviewer the team keeps. Otherwise the user file's `Off:` applies, but it may turn off only `correctness`, `maintainability` and the built-in specialists, so a user cannot drop the team's security or compliance review. `spec` cannot be turned off in either file, because only the spec reviewer checks the acceptance criteria. review-it ignores a name it cannot turn off, or that is not a core axis or built-in specialist, and says so once. Each reviewer costs one subagent per review round, and `## Then` above sets how many rounds run.
 
 Specialists review one area each and start only when their trigger matches the diff, so a change that matches no trigger costs nothing extra. Three are built in, each on by default:
 

@@ -33,7 +33,7 @@ Each phase reads `docs/create-it/<phase>.md` in the repo, then `~/.config/create
 
 ## Upgrading from 0.2
 
-0.9 adds specialist reviewers (docs, UX and accessibility, architecture, and `Specialist:` lines). A repo `review.md` now overrides the user's `Off:` only when it has an `Off:` line itself, not whenever it has `## Reviewers`.
+0.9 adds specialist reviewers (docs, UX and accessibility, architecture, and `Specialist:` lines).
 
 0.8 splits review-it's Standards axis into Correctness and Maintainability and runs each axis in its own read-only reviewer (the `create-it:reviewer` agent). Update any `## Rules` line that names the Standards axis. Existing config works unchanged.
 
