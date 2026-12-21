@@ -42,7 +42,7 @@ The **code host** is the platform that hosts your repo, pull requests and issues
 
 ### Chaining and loops
 
-`## Then` names the next skill, for example `- stage-it`. In `review.md`, `- build-it, up to 3 rounds` sets the fix loop. The default is 1 round. A loop also stops early when a review finds no `issue (blocking)` finding, or finds the same `issue (blocking)` findings as the last round.
+`## Then` names the next skill, for example `- stage-it`. In `review.md`, `- build-it, up to 3 rounds` sets the fix loop. The default is 1 round. A loop also stops early when a review finds no `issue (blocking)` finding, or finds the same `issue (blocking)` findings as the last round. From round 1 on, review-it re-checks only the fix: the axes that blocked, plus correctness, read the earlier blocking findings and the diff since the last reviewed head. A problem in lines the fix did not change is at most a `suggestion (non-blocking)`. A force-push, a new spec version or no earlier review gives a full review again.
 
 ### Model
 

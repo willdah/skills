@@ -1,6 +1,6 @@
 ---
 name: review-it
-description: "Review a change on five axes (spec, correctness, maintainability, security, compliance), plus specialists (docs, UX and accessibility, architecture, and your own) when the diff touches their area, each by its own fresh, read-only reviewer in parallel, and report findings as issue (blocking) / suggestion (non-blocking) / nitpick (non-blocking) in Conventional Comments form, as a PR review or a local report. Never edits code. The only create-it skill that marks a PR ready. Use when the user wants a change, branch or PR reviewed, a security or compliance check of a diff, or asks whether something is ready to merge."
+description: "Review a change on five axes (spec, correctness, maintainability, security, compliance), plus specialists (docs, UX and accessibility, architecture, and your own) when the diff touches their area, each by its own fresh, read-only reviewer in parallel, and report findings as issue (blocking) / suggestion (non-blocking) / nitpick (non-blocking) in Conventional Comments form (blocking only when a real case triggers it; later loop rounds re-check only the fix), as a PR review or a local report. Never edits code. The only create-it skill that marks a PR ready. Use when the user wants a change, branch or PR reviewed, a security or compliance check of a diff, or asks whether something is ready to merge."
 metadata:
   credits:
     inspired_by:
@@ -45,6 +45,8 @@ Say in one line what you loaded, for example `config: repo docs/create-it/review
 
 What the user names: a PR (`#N`, URL), a branch, or files. Nothing named: the current branch against its base, or uncommitted changes if there are any. The input may carry `round k of N` from a chained loop.
 
+**Re-check round.** With `round k of N` and k ≥ 1, find the latest review on this PR that has a `Reviewed head:` line (step 3). If you find one, its head is an ancestor of the current head, and the spec version has not changed since that review, this round is a re-check: it reviews only the fix diff `git diff <reviewed head>..HEAD` and that review's `issue (blocking)` findings (step 2). Otherwise run a full review and say why in one line, for example `full review: no earlier reviewed head`. A review with no round, or with k = 0, is always full.
+
 Find the spec (PR body, the `Spec:` commit trailer, branch name, or reference). Note its version. If the PR or trailer says it was built against spec vN and the spec is now newer, put **Stale spec: built against vN, spec is now vM** at the top of the report. It blocks ready (step 4) but is not an `issue (blocking)` finding, because a fix round cannot change the spec: the user decides whether to rebuild.
 
 No spec: write 1–3 requirements (`F1`, `N1`), each with its criteria (`F1.1`…, EARS for behaviour) from the PR description and commits, show them, and continue only when the user confirms. Without confirmed criteria, never mark the PR ready.
@@ -66,10 +68,13 @@ Start one fresh reviewer per active axis and per matched specialist, all at once
 - If your agent cannot start that agent, start ordinary subagents and say once `reviewers not tool-restricted`.
 - If your agent cannot start subagents at all, review every active axis here yourself and say `no subagents; one reviewer for all axes`.
 
+In a re-check round (step 1), the active axes are Correctness plus each axis (core or specialist) that had an `issue (blocking)` finding in the earlier review, minus those `## Reviewers` turns off. Give each reviewer the fix diff in place of the diff, and the earlier `issue (blocking)` findings of its axis. Ask it two things: is each earlier finding fixed, and do the fix diff's lines add a new problem on its axis. It does not review lines the fix did not change again. A problem it sees in those lines is at most a `suggestion (non-blocking)`, because an earlier round had the chance to block it.
+
 Then merge, here, into one list for step 3:
 
 - When two reviewers report the same problem at the same place, keep it once, in the higher group, with every axis that found it.
 - Apply 2c yourself to every merged finding: re-read its lines and drop it if it has no concrete case or the lines do not show it.
+- In a re-check round, keep each earlier `issue (blocking)` finding that a reviewer says is not fixed, with its earlier wording, so the loop can see when findings repeat.
 - Note which reviewers ran, for the report.
 
 ### 2a. Understand first
@@ -97,6 +102,7 @@ Read the diff, then the code it touches: callers of every changed function, the 
 ### 2c. Check before you report
 
 - Every finding needs a concrete case: "this input or situation leads to this wrong result". For security, a concrete way to exploit it. No case, no finding.
+- A bug or security finding is `issue (blocking)` only when its case is real: it happens in normal use or at the expected load, or an attacker in the repo's threat model can reach it (the threat model in `SECURITY.md`, `ENV_MAP.md` or the design docs; with none, anyone who controls input at a trust boundary). Ask: would you hold a colleague's PR for this? If not, it is a `suggestion (non-blocking)`, however sure you are of the case.
 - Re-read the lines and confirm: the caller exists, the value can really be empty, the code really is unused.
 - Propose the smallest fix that works. Prefer fixes that delete code.
 - No style taste, no "consider", no vague worries.
@@ -121,8 +127,8 @@ A specialist owns one area and starts only when its trigger matches the diff. It
 
 Sort every finding into one list:
 
-- `issue (blocking)`: bug, data loss, breaks at the expected load, a broken `## Rules` item, a red gate, a missing required test, an unmet criterion, a requirement with no criterion, an exploitable security finding, any compliance finding.
-- `suggestion (non-blocking)`: docs that the change makes wrong, a missing UI state, an accessibility gap, a module boundary or ADR break with no bug, risky code without a test, real slowness, duplication, code that should not exist, an abstraction no requirement needs, a change that blocks a Future follow-up, security hardening with no concrete exploit.
+- `issue (blocking)`: a bug, data loss or a break at the expected load whose case is real (2c), a broken `## Rules` item, a red gate, a missing required test, an unmet criterion, a requirement with no criterion, an exploitable security finding within the threat model (2c), any compliance finding.
+- `suggestion (non-blocking)`: a bug that needs a rare mix of states, a race with an operator's action or a contrived input; a wrong message or advice text; an exploit only by an attacker outside the threat model, or a way around a check that the repo says is not a security boundary; docs that the change makes wrong, a missing UI state, an accessibility gap, a module boundary or ADR break with no bug, risky code without a test, real slowness, duplication, code that should not exist, an abstraction no requirement needs, a change that blocks a Future follow-up, security hardening with no concrete exploit.
 - `nitpick (non-blocking)`: small speed-ups, shorter forms.
 
 Number findings across groups so the user can say "fix 2 and 5". Tag each with its axis: Spec, Correctness, Maintainability, Security, Compliance, or the specialist's name (Docs, UX, Architecture, or a user specialist's name). Every finding has four parts, each one or two short sentences:
@@ -139,9 +145,10 @@ The report opens with `What this change does:` in two or three sentences, and en
 
 - `Reviewers:` the reviewers that ran, then each active specialist whose trigger did not match, for example `Reviewers: spec, correctness, maintainability, security, docs (compliance: no documented rules found; not triggered: ux, architecture)`, plus `reviewers not tool-restricted` or `no subagents; one reviewer for all axes` if either applied.
 - `Verdict: Ship.` or `Verdict: fix 1 and 3 first.`
-- `Not checked:` one line, if something mattered and you could not check it.
+- `Not checked:` one line, if something mattered and you could not check it. In a re-check round, always name the lines the fix did not change.
+- `Reviewed head: <full commit SHA>` (the head you reviewed) and `full` or `re-check`, for example `Reviewed head: 81795d1… (re-check)`. The next round reads it (step 1).
 
-Nothing found: `What this change does:`, then `Looks good. Ship.`, one line on what you checked and the `Reviewers:` line.
+Nothing found: `What this change does:`, then `Looks good. Ship.`, one line on what you checked, the `Reviewers:` line and the `Reviewed head:` line.
 
 Where it goes:
 
@@ -169,7 +176,7 @@ Mark the PR ready (`gh pr ready N`, or the `## Code Host` equivalent) only when 
 
 - No `issue (blocking)` finding is open.
 - The spec is not stale.
-- There is at least one confirmed criterion, and every one is met.
+- There is at least one confirmed criterion, and every one is met. In a re-check round, a criterion is met unless an earlier finding on it is still open or the fix diff breaks it.
 - No `## Rules` item says a human marks PRs ready.
 
 Otherwise leave it as a draft and say what blocks it.

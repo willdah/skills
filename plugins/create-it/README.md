@@ -33,6 +33,8 @@ Each phase reads `docs/create-it/<phase>.md` in the repo, then `~/.config/create
 
 ## Upgrading from 0.2
 
+0.10 raises review-it's bar for `issue (blocking)`: a bug or security finding blocks only when it happens in normal use or at the expected load, or an attacker in the repo's threat model can reach it. A rare mix of states, a race with an operator's action or a contrived input is now a suggestion. From round 1 of a fix loop, review-it re-checks only the fix diff and the earlier blocking findings, and ends each report with a `Reviewed head:` line. Existing config works unchanged.
+
 0.9 adds specialist reviewers (docs, UX and accessibility, architecture, and `Specialist:` lines).
 
 0.8 splits review-it's Standards axis into Correctness and Maintainability and runs each axis in its own read-only reviewer (the `create-it:reviewer` agent). Update any `## Rules` line that names the Standards axis. Existing config works unchanged.

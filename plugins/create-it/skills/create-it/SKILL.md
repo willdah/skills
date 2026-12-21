@@ -81,7 +81,7 @@ In a new session, run `stage-it`: `called by create-it: <branch>, spec <referenc
 
 With k = 0:
 
-1. In a new session, run `review-it`: `called by create-it: <PR>, spec <reference>, round k of N`. Pass nothing else: no assumptions, no earlier findings, no build reasoning.
+1. In a new session, run `review-it`: `called by create-it: <PR>, spec <reference>, round k of N`. Pass nothing else: no assumptions, no earlier findings, no build reasoning. From round 1 on, review-it reads its own earlier review on the PR and re-checks only the fix.
 2. Stop the loop if `status: blocked`, or `spec_stale: yes`, or `blocking` is `none`, or k = N, or k ≥ 1 and `blocking` is the same as the previous round's (the same file and problem, whatever the wording).
 3. Otherwise, in a new session, run `build-it`: `called by create-it: address review on <PR>, round k+1 of N`. If `status: blocked`, stop the run. Else set k = k + 1 and go to 1.
 
